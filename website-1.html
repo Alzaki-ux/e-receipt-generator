@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>E-Receipt Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f7f7f7;
+        }
+        .container {
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .receipt {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border: 2px dashed #333;
+            border-radius: 10px;
+        }
+        .receipt h2 {
+            text-align: center;
+        }
+        .receipt p {
+            font-size: 18px;
+        }
+        @media print {
+            body {
+                background: white;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+                margin: 0;
+            }
+            button, input {
+                display: none;
+            }
+            .receipt {
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <label for="name">Name:</label>
+        <input type="text" id="name" placeholder="Enter your name">
+
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" placeholder="Enter amount">
+
+        <button onclick="generateReceipt()">Generate Receipt</button>
+
+        <div id="receipt" class="receipt" style="display:none;">
+            <img src="letterhead.jpg" alt="Letterhead" style="width:100%; margin-bottom: 15px;">
+            <h2>E-Receipt</h2>
+            <p><strong>Date:</strong> <span id="rDate"></span></p>
+            <p><strong>Name:</strong> <span id="rName"></span></p>
+            <p><strong>Amount:</strong> ₹<span id="rAmount"></span></p>
+            <p><em>Thank you for your payment!</em></p>
+        </div>
+    </div>
+
+    <script>
+        let receiptHistory = [];
+
+        function generateReceipt() {
+            var name = document.getElementById('name').value.trim();
+            var amount = document.getElementById('amount').value.trim();
+
+            if (name === "" || amount === "") {
+                alert("Please enter both name and amount.");
+                return;
+            }
+
+            var date = new Date().toLocaleString();
+            document.getElementById('rDate').textContent = date;
+            document.getElementById('rName').textContent = name;
+            document.getElementById('rAmount').textContent = parseFloat(amount).toFixed(2);
+            document.getElementById('receipt').style.display = 'block';
+
+            // Save to history array
+            receiptHistory.push({
+                Date: date,
+                Name: name,
+                Amount: parseFloat(amount).toFixed(2)
+            });
+
+            // Save Excel file
+            saveToExcel();
+
+            // Print receipt
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        }
+
+        function saveToExcel() {
+            let ws = XLSX.utils.json_to_sheet(receiptHistory);
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Receipts");
+            XLSX.writeFile(wb, "receipt_history.xlsx");
+        }
+    </script>
+
+</body>
+</html>
